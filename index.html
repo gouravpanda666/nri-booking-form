@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NRI Privilege Services — Airport Booking</title>
+  <style>
+    :root {
+      --primary: #1B3A6B;
+      --primary-dark: #112549;
+      --primary-mid: #2A5298;
+      --accent: #2E7D9E;
+      --accent-light: #EBF4FA;
+      --accent-border: #B8D8EA;
+      --bg: #F2F5F9;
+      --card-bg: #FFFFFF;
+      --light-bg: #F6F9FC;
+      --border: #DDE4EE;
+      --text-dark: #1A1F36;
+      --text-mid: #444C6A;
+      --text-light: #7A84A0;
+      --success: #1A7A4A;
+      --warning: #B85C00;
+      --danger-bg: #FEF0F0;
+      --danger-border: #FFBBBB;
+      --white: #FFFFFF;
+      --shadow: 0 4px 24px rgba(27, 58, 107, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--primary);
+      padding: 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+    }
+    .logo-block { display: flex; align-items: center; gap: 14px; }
+    .logo-text { color: var(--white); }
+    .logo-text .brand { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+    .logo-text .tagline { font-size: 11px; opacity: 0.78; letter-spacing: 0.8px; text-transform: uppercase; }
+    .header-badge {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: var(--white);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--primary-mid) 100%);
+      color: var(--white);
+      text-align: center;
+      padding: 48px 24px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(46, 125, 158, 0.28);
+      border: 1px solid rgba(46, 125, 158, 0.5);
+      color: #A8D8EA;
+      padding: 4px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .hero h1 { font-size: 32px; font-weight: 800; margin-bottom: 10px; line-height: 1.2; }
+    .hero h1 span { color: #A8D8EA; }
+    .hero p { font-size: 16px; opacity: 0.88; max-width: 520px; margin: 0 auto; line-height: 1.6; }
+
+    /* ── Main Layout ── */
+    .main { max-width: 780px; margin: -28px auto 48px; padding: 0 16px; position: relative; z-index: 1; }
+
+    /* ── Service Selector ── */
+    .service-select-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-light);
+      margin-bottom: 16px;
+    }
+    .service-options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .service-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      position: relative;
+      background: var(--white);
+    }
+    .service-card:hover { border-color: var(--primary); background: var(--light-bg); }
+    .service-card.active {
+      border-color: var(--primary);
+      background: var(--light-bg);
+      box-shadow: 0 0 0 4px rgba(27, 58, 107, 0.08);
+    }
+    .service-card .check {
+      position: absolute; top: 10px; right: 10px;
+      width: 22px; height: 22px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: none;
+      align-items: center; justify-content: center;
+      color: white; font-size: 12px;
+    }
+    .service-card.active .check { display: flex; }
+    .service-icon { font-size: 36px; margin-bottom: 10px; display: block; }
+    .service-card h3 { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 5px; }
+    .service-card p { font-size: 12px; color: var(--text-light); line-height: 1.4; }
+    .service-card .advance-badge {
+      display: inline-block;
+      margin-top: 10px;
+      background: #FEF3E2;
+      color: var(--warning);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 10px;
+    }
+
+    /* ── Form Card ── */
+    .form-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: none;
+    }
+    .form-card.visible { display: block; }
+
+    .form-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-header-icon {
+      width: 48px; height: 48px;
+      background: var(--accent-light);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    .form-header-text h2 { font-size: 20px; font-weight: 700; color: var(--text-dark); }
+    .form-header-text p { font-size: 13px; color: var(--text-light); margin-top: 2px; }
+
+    .form-section { margin-bottom: 28px; }
+    .form-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .form-row { display: grid; gap: 16px; margin-bottom: 16px; }
+    .form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: var(--text-mid); }
+    .form-group label span { color: #C0392B; }
+
+    input, select, textarea {
+      border: 1.5px solid #DDE4EE;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-dark);
+      background: #FAFBFD;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 58, 107, 0.08);
+      background: var(--white);
+    }
+    input.error, select.error { border-color: #D32F2F; }
+    .field-error { font-size: 12px; color: #D32F2F; margin-top: 3px; display: none; }
+    .field-error.show { display: block; }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231B3A6B' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    /* ── Passenger Row ── */
+    .passenger-row {
+      border: 1.5px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: var(--accent-light);
+      position: relative;
+    }
+    .passenger-row-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    .passenger-label { font-size: 13px; font-weight: 700; color: var(--primary); }
+    .remove-passenger {
+      background: none; border: none; cursor: pointer;
+      color: #D32F2F; font-size: 13px; font-weight: 600;
+      padding: 2px 8px; border-radius: 6px; transition: background 0.15s;
+    }
+    .remove-passenger:hover { background: #FDEAEA; }
+
+    .add-btn {
+      display: flex; align-items: center; gap: 8px;
+      border: 2px dashed var(--border);
+      background: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 14px; font-weight: 600;
+      color: var(--primary);
+      width: 100%; justify-content: center;
+      transition: all 0.2s;
+      margin-top: 4px;
+    }
+    .add-btn:hover { border-color: var(--primary); background: var(--light-bg); }
+
+    /* ── Info Boxes ── */
+    .info-box {
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .info-box.warning { background: #FEF8EE; border: 1px solid #F5D898; }
+    .info-box.info { background: #EBF5FF; border: 1px solid #B3D4F5; }
+    .info-box.danger { background: var(--danger-bg); border: 1px solid var(--danger-border); }
+    .info-box .icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .info-box .text { font-size: 13px; line-height: 1.5; color: var(--text-mid); }
+    .info-box .text strong { color: var(--text-dark); }
+
+    /* ── Flow Steps ── */
+    .flow-steps {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .flow-steps-title { font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 18px; }
+    .steps { display: flex; gap: 0; position: relative; }
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 18px; left: 18px; right: 18px;
+      height: 2px;
+      background: var(--border);
+      z-index: 0;
+    }
+    .step { flex: 1; text-align: center; position: relative; z-index: 1; }
+    .step-dot {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 8px;
+      font-size: 14px; font-weight: 700;
+    }
+    .step-dot.done { background: var(--primary); color: white; }
+    .step-dot.active { background: var(--primary); color: white; box-shadow: 0 0 0 4px rgba(27,58,107,0.15); }
+    .step-dot.pending { background: var(--white); color: var(--text-light); border: 2px solid var(--border); }
+    .step-label { font-size: 11px; color: var(--text-light); font-weight: 600; line-height: 1.3; }
+    .step-label.active { color: var(--primary); }
+
+    /* ── Submit Button ── */
+    .submit-btn {
+      width: 100%;
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.3px;
+      margin-top: 8px;
+    }
+    .submit-btn:hover { background: var(--primary-dark); }
+    .submit-btn:active { transform: scale(0.99); }
+    .submit-btn:disabled { background: #CCC; cursor: not-allowed; }
+
+    /* ── Success Screen ── */
+    .success-screen {
+      display: none;
+      background: var(--white);
+      border-radius: 16px;
+      padding: 48px 32px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .success-screen.visible { display: block; }
+    .success-icon {
+      width: 72px; height: 72px;
+      background: #E8F5EE;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      margin: 0 auto 20px;
+    }
+    .success-screen h2 { font-size: 24px; font-weight: 800; color: var(--text-dark); margin-bottom: 10px; }
+    .success-screen p { font-size: 15px; color: var(--text-mid); line-height: 1.6; max-width: 460px; margin: 0 auto 24px; }
+    .success-ref {
+      display: inline-block;
+      background: var(--light-bg);
+      border: 1.5px dashed var(--border);
+      padding: 12px 28px;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+    }
+    .success-steps {
+      background: #F8F9FC;
+      border-radius: 12px;
+      padding: 20px 24px;
+      text-align: left;
+      margin-top: 24px;
+    }
+    .success-steps h4 { font-size: 13px; font-weight: 700; color: var(--text-mid); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+    .success-step-item { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+    .success-step-num {
+      width: 24px; height: 24px; flex-shrink: 0;
+      background: var(--primary); color: white;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+    }
+    .success-step-item p { font-size: 13px; color: var(--text-mid); line-height: 1.5; padding-top: 3px; }
+    .new-booking-btn {
+      margin-top: 24px;
+      background: none;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      border-radius: 10px;
+      padding: 12px 28px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .new-booking-btn:hover { background: var(--light-bg); }
+
+    /* ── Footer ── */
+    .footer {
+      background: var(--primary-dark);
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      padding: 20px 24px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .footer strong { color: white; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .service-options { grid-template-columns: 1fr; }
+      .form-row.cols-2, .form-row.cols-3 { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 24px; }
+      .steps::before { display: none; }
+      .steps { flex-direction: column; gap: 8px; }
+      .step { display: flex; align-items: center; gap: 12px; text-align: left; }
+      .step-dot { margin: 0; flex-shrink: 0; }
+    }
+
+    /* ── Checkbox ── */
+    .checkbox-group { display: flex; gap: 10px; align-items: flex-start; margin-top: 4px; }
+    .checkbox-group input[type="checkbox"] {
+      width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px;
+      accent-color: var(--primary); cursor: pointer;
+    }
+    .checkbox-group label { font-size: 13px; color: var(--text-mid); line-height: 1.5; cursor: pointer; }
+
+    /* ── Phone prefix ── */
+    .phone-row { display: flex; gap: 8px; }
+    .phone-prefix { width: 90px; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo-block">
+      <div class="logo-text">
+        <div class="brand">NRI Privilege Services</div>
+        <div class="tagline">Exclusive Airport Concierge</div>
+      </div>
+    </div>
+    <div class="header-badge">NRI Premier</div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-tag">Exclusive for NRI Customers</div>
+  <h1>Welcome Back to <span>India</span></h1>
+  <p>Seamless airport services curated for you. Book your Meet &amp; Greet or Airport Transfer below — our concierge team will handle the rest.</p>
+</section>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Step Indicator -->
+  <div class="flow-steps" id="stepBar">
+    <div class="flow-steps-title">Booking Process</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-dot active" id="dot1">1</div>
+        <div class="step-label active" id="lbl1">Choose Service</div>
+      </div>
+      <div class="step">
+        <div class="step-dot pending" id="dot2">2</div>
+        <div class="step-label" id="lbl2">Fill Details</div>
+      </div>
+      <div class="step">
+        <div class="step-dot pending" id="dot3">3</div>
+        <div class="step-label" id="lbl3">Receive Payment Link</div>
+      </div>
+      <div class="step">
+        <div class="step-dot pending" id="dot4">4</div>
+        <div class="step-label" id="lbl4">Concierge Books</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Service Selection -->
+  <div class="service-select-card" id="serviceSelectCard">
+    <div class="section-title">Select a Service</div>
+    <div class="service-options">
+      <div class="service-card" id="card-mng" onclick="selectService('mng')">
+        <div class="check">&#10003;</div>
+        <span class="service-icon">&#9992;</span>
+        <h3>Meet &amp; Greet</h3>
+        <p>Personal greeter at arrival or departure gate. Assist with baggage, fast-track queues &amp; lounge access.</p>
+        <div class="advance-badge">Book 100 hrs in advance</div>
+      </div>
+      <div class="service-card" id="card-cab" onclick="selectService('cab')">
+        <div class="check">&#10003;</div>
+        <span class="service-icon">&#128663;</span>
+        <h3>Airport Cab Transfer</h3>
+        <p>Luxury sedan or SUV transfer to/from any airport in India. Chauffeur-driven, tracked ride.</p>
+        <div class="advance-badge">Book 48 hrs in advance</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ MEET & GREET FORM ════ -->
+  <div class="form-card" id="form-mng">
+    <div class="form-header">
+      <div class="form-header-icon">&#9992;</div>
+      <div class="form-header-text">
+        <h2>Meet &amp; Greet Booking</h2>
+        <p>VIP assistance at arrival or departure — must be booked at least 100 hours in advance</p>
+      </div>
+    </div>
+
+    <div class="info-box warning">
+      <span class="icon">&#9888;</span>
+      <div class="text"><strong>Advance Booking Required:</strong> Meet &amp; Greet must be requested a minimum of <strong>100 hours (approx. 4 days)</strong> before your flight. Dates that do not meet this requirement will be flagged automatically.</div>
+    </div>
+    <div class="info-box danger">
+      <span class="icon">&#8505;</span>
+      <div class="text"><strong>No Cancellations or Changes:</strong> Once confirmed and payment is made, bookings cannot be modified or cancelled. Please review all details carefully before submitting.</div>
+    </div>
+
+    <!-- Customer Details -->
+    <div class="form-section">
+      <div class="form-section-title">Your Details</div>
+      <div class="form-row cols-3">
+        <div class="form-group">
+          <label>Title <span>*</span></label>
+          <select id="mng-title">
+            <option value="">Select</option>
+            <option>Mr.</option><option>Mrs.</option><option>Ms.</option><option>Dr.</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Full Name (as on passport) <span>*</span></label>
+          <input type="text" id="mng-name" placeholder="e.g. Rahul Sharma" />
+          <span class="field-error" id="mng-name-err">Please enter your full name</span>
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Email Address <span>*</span></label>
+          <input type="email" id="mng-email" placeholder="your@email.com" />
+          <span class="field-error" id="mng-email-err">Please enter a valid email</span>
+        </div>
+        <div class="form-group">
+          <label>Mobile Number <span>*</span></label>
+          <div class="phone-row">
+            <select class="phone-prefix" id="mng-country-code">
+              <option value="+91">&#127470;&#127475; +91</option>
+              <option value="+1">&#127482;&#127480; +1</option>
+              <option value="+44">&#127468;&#127463; +44</option>
+              <option value="+971">&#127462;&#127466; +971</option>
+              <option value="+65">&#127480;&#127468; +65</option>
+              <option value="+61">&#127462;&#127482; +61</option>
+              <option value="+60">&#127474;&#127486; +60</option>
+              <option value="+49">&#127465;&#127466; +49</option>
+            </select>
+            <input type="tel" id="mng-phone" placeholder="98765 43210" style="flex:1;" />
+          </div>
+          <span class="field-error" id="mng-phone-err">Please enter a valid mobile number</span>
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Customer ID <span>*</span></label>
+          <input type="text" id="mng-custid" placeholder="Your registered customer ID" />
+          <span class="field-error" id="mng-custid-err">Please enter your customer ID</span>
+        </div>
+        <div class="form-group">
+          <label>Country of Residence <span>*</span></label>
+          <select id="mng-country">
+            <option value="">Select Country</option>
+            <option>United States</option><option>United Kingdom</option><option>UAE</option>
+            <option>Singapore</option><option>Australia</option><option>Canada</option>
+            <option>Germany</option><option>Malaysia</option><option>New Zealand</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flight Details -->
+    <div class="form-section">
+      <div class="form-section-title">Flight Details</div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Journey Type <span>*</span></label>
+          <select id="mng-journey">
+            <option value="">Select</option>
+            <option>Arrival in India</option>
+            <option>Departure from India</option>
+          </select>
+          <span class="field-error" id="mng-journey-err">Please select journey type</span>
+        </div>
+        <div class="form-group">
+          <label>Airport <span>*</span></label>
+          <select id="mng-airport">
+            <option value="">Select Airport</option>
+            <optgroup label="Major Hubs">
+              <option>Mumbai (BOM) — Chhatrapati Shivaji</option>
+              <option>Delhi (DEL) — Indira Gandhi</option>
+              <option>Bengaluru (BLR) — Kempegowda</option>
+              <option>Hyderabad (HYD) — Rajiv Gandhi</option>
+              <option>Chennai (MAA) — Chennai International</option>
+              <option>Kolkata (CCU) — Netaji Subhas Chandra Bose</option>
+            </optgroup>
+            <optgroup label="Other Airports">
+              <option>Ahmedabad (AMD)</option><option>Pune (PNQ)</option>
+              <option>Kochi (COK)</option><option>Goa (GOI)</option>
+              <option>Jaipur (JAI)</option><option>Amritsar (ATQ)</option>
+              <option>Lucknow (LKO)</option><option>Other</option>
+            </optgroup>
+          </select>
+          <span class="field-error" id="mng-airport-err">Please select an airport</span>
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Flight Date <span>*</span></label>
+          <input type="date" id="mng-date" />
+          <span class="field-error" id="mng-date-err">Date must be at least 100 hours from now</span>
+        </div>
+        <div class="form-group">
+          <label>Flight Time <span>*</span></label>
+          <input type="time" id="mng-time" />
+          <span class="field-error" id="mng-time-err">Please enter flight time</span>
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Flight Number <span>*</span></label>
+          <input type="text" id="mng-flight" placeholder="e.g. AI 131" />
+          <span class="field-error" id="mng-flight-err">Please enter your flight number</span>
+        </div>
+        <div class="form-group">
+          <label>Airline</label>
+          <input type="text" id="mng-airline" placeholder="e.g. Air India" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Passengers -->
+    <div class="form-section">
+      <div class="form-section-title">Passengers</div>
+      <div id="mng-passengers"></div>
+      <button class="add-btn" onclick="addPassenger('mng')" id="mng-add-btn">+ Add Passenger</button>
+    </div>
+
+    <!-- Service Preferences -->
+    <div class="form-section">
+      <div class="form-section-title">Service Preferences</div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Service Level</label>
+          <select id="mng-level">
+            <option>Standard Meet &amp; Greet</option>
+            <option>Premium (Lounge + Fast Track)</option>
+            <option>VIP (Dedicated Agent + Buggy)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Number of Bags / Trolleys</label>
+          <select id="mng-bags">
+            <option>1 bag</option><option>2 bags</option><option>3 bags</option>
+            <option>4 bags</option><option>5+ bags</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Special Requests / Assistance Required</label>
+        <textarea id="mng-special" placeholder="e.g. Wheelchair assistance, infant travelling, VIP signage name, language preference..."></textarea>
+      </div>
+    </div>
+
+    <!-- Consent -->
+    <div class="form-section">
+      <div class="form-section-title">Declaration</div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="checkbox-group">
+          <input type="checkbox" id="mng-terms" />
+          <label for="mng-terms">I understand that this booking requires a minimum of <strong>100 hours advance notice</strong> and is <strong>non-cancellable and non-refundable</strong> once payment is made.</label>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="mng-consent" />
+          <label for="mng-consent">I authorise the concierge team to use my details for service fulfilment and to send a payment link to my registered email address.</label>
+        </div>
+      </div>
+      <span class="field-error" id="mng-terms-err" style="margin-top:8px;">Please accept the declaration to proceed</span>
+    </div>
+
+    <button class="submit-btn" onclick="submitForm('mng')">Submit Request &amp; Receive Payment Link</button>
+  </div>
+
+  <!-- ════ CAB TRANSFER FORM ════ -->
+  <div class="form-card" id="form-cab">
+    <div class="form-header">
+      <div class="form-header-icon">&#128663;</div>
+      <div class="form-header-text">
+        <h2>Airport Cab Transfer</h2>
+        <p>Luxury chauffeur-driven transfer — must be booked at least 48 hours in advance</p>
+      </div>
+    </div>
+
+    <div class="info-box warning">
+      <span class="icon">&#9888;</span>
+      <div class="text"><strong>Advance Booking Required:</strong> Airport transfers must be booked at least <strong>48 hours</strong> before your pickup time. Dates that do not meet this requirement will be flagged automatically.</div>
+    </div>
+    <div class="info-box danger">
+      <span class="icon">&#8505;</span>
+      <div class="text"><strong>No Cancellations or Changes:</strong> Once confirmed and payment is made, bookings cannot be modified or cancelled. Please review all details carefully before submitting.</div>
+    </div>
+
+    <!-- Customer Details -->
+    <div class="form-section">
+      <div class="form-section-title">Your Details</div>
+      <div class="form-row cols-3">
+        <div class="form-group">
+          <label>Title <span>*</span></label>
+          <select id="cab-title">
+            <option value="">Select</option>
+            <option>Mr.</option><option>Mrs.</option><option>Ms.</option><option>Dr.</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Full Name <span>*</span></label>
+          <input type="text" id="cab-name" placeholder="e.g. Priya Menon" />
+          <span class="field-error" id="cab-name-err">Please enter your full name</span>
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Email Address <span>*</span></label>
+          <input type="email" id="cab-email" placeholder="your@email.com" />
+          <span class="field-error" id="cab-email-err">Please enter a valid email</span>
+        </div>
+        <div class="form-group">
+          <label>Mobile Number <span>*</span></label>
+          <div class="phone-row">
+            <select class="phone-prefix" id="cab-country-code">
+              <option value="+91">&#127470;&#127475; +91</option>
+              <option value="+1">&#127482;&#127480; +1</option>
+              <option value="+44">&#127468;&#127463; +44</option>
+              <option value="+971">&#127462;&#127466; +971</option>
+              <option value="+65">&#127480;&#127468; +65</option>
+              <option value="+61">&#127462;&#127482; +61</option>
+              <option value="+60">&#127474;&#127486; +60</option>
+              <option value="+49">&#127465;&#127466; +49</option>
+            </select>
+            <input type="tel" id="cab-phone" placeholder="98765 43210" style="flex:1;" />
+          </div>
+          <span class="field-error" id="cab-phone-err">Please enter a valid mobile number</span>
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Customer ID <span>*</span></label>
+          <input type="text" id="cab-custid" placeholder="Your registered customer ID" />
+          <span class="field-error" id="cab-custid-err">Please enter your customer ID</span>
+        </div>
+        <div class="form-group">
+          <label>Country of Residence <span>*</span></label>
+          <select id="cab-country">
+            <option value="">Select Country</option>
+            <option>United States</option><option>United Kingdom</option><option>UAE</option>
+            <option>Singapore</option><option>Australia</option><option>Canada</option>
+            <option>Germany</option><option>Malaysia</option><option>New Zealand</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transfer Details -->
+    <div class="form-section">
+      <div class="form-section-title">Transfer Details</div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Transfer Type <span>*</span></label>
+          <select id="cab-type" onchange="toggleCabType()">
+            <option value="">Select</option>
+            <option value="airport-to-city">Airport to City / Hotel</option>
+            <option value="city-to-airport">City / Hotel to Airport</option>
+          </select>
+          <span class="field-error" id="cab-type-err">Please select transfer type</span>
+        </div>
+        <div class="form-group">
+          <label>Airport <span>*</span></label>
+          <select id="cab-airport">
+            <option value="">Select Airport</option>
+            <optgroup label="Major Hubs">
+              <option>Mumbai (BOM) — Chhatrapati Shivaji</option>
+              <option>Delhi (DEL) — Indira Gandhi</option>
+              <option>Bengaluru (BLR) — Kempegowda</option>
+              <option>Hyderabad (HYD) — Rajiv Gandhi</option>
+              <option>Chennai (MAA) — Chennai International</option>
+              <option>Kolkata (CCU) — Netaji Subhas Chandra Bose</option>
+            </optgroup>
+            <optgroup label="Other Airports">
+              <option>Ahmedabad (AMD)</option><option>Pune (PNQ)</option>
+              <option>Kochi (COK)</option><option>Goa (GOI)</option>
+              <option>Jaipur (JAI)</option><option>Amritsar (ATQ)</option>
+              <option>Lucknow (LKO)</option><option>Other</option>
+            </optgroup>
+          </select>
+          <span class="field-error" id="cab-airport-err">Please select an airport</span>
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Pickup Date <span>*</span></label>
+          <input type="date" id="cab-date" />
+          <span class="field-error" id="cab-date-err">Date must be at least 48 hours from now</span>
+        </div>
+        <div class="form-group">
+          <label>Pickup Time <span>*</span></label>
+          <input type="time" id="cab-time" />
+          <span class="field-error" id="cab-time-err">Please enter pickup time</span>
+        </div>
+      </div>
+      <div id="cab-address-section">
+        <div class="form-row" id="cab-pickup-row">
+          <div class="form-group">
+            <label id="cab-pickup-label">Pickup Address <span>*</span></label>
+            <textarea id="cab-pickup" placeholder="Full address including city, landmark, pin code..."></textarea>
+            <span class="field-error" id="cab-pickup-err">Please enter pickup address</span>
+          </div>
+        </div>
+        <div class="form-row" id="cab-drop-row">
+          <div class="form-group">
+            <label id="cab-drop-label">Drop-off Address <span>*</span></label>
+            <textarea id="cab-drop" placeholder="Full address including city, landmark, pin code..."></textarea>
+            <span class="field-error" id="cab-drop-err">Please enter drop-off address</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flight Info -->
+    <div class="form-section">
+      <div class="form-section-title">Flight Information</div>
+      <div class="form-row cols-3">
+        <div class="form-group">
+          <label>Flight Number <span>*</span></label>
+          <input type="text" id="cab-flight" placeholder="e.g. EK 504" />
+          <span class="field-error" id="cab-flight-err">Please enter flight number</span>
+        </div>
+        <div class="form-group">
+          <label>Flight Date</label>
+          <input type="date" id="cab-flightdate" />
+        </div>
+        <div class="form-group">
+          <label>Flight Time</label>
+          <input type="time" id="cab-flighttime" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Vehicle & Passengers -->
+    <div class="form-section">
+      <div class="form-section-title">Vehicle &amp; Passengers</div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Vehicle Preference <span>*</span></label>
+          <select id="cab-vehicle">
+            <option>Sedan (up to 3 passengers)</option>
+            <option>SUV / Innova (up to 6 passengers)</option>
+            <option>Tempo Traveller (up to 12 passengers)</option>
+            <option>Luxury Sedan (Mercedes / BMW)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Number of Passengers <span>*</span></label>
+          <select id="cab-pax">
+            <option>1</option><option>2</option><option>3</option>
+            <option>4</option><option>5</option><option>6</option><option>7+</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Number of Bags / Luggage</label>
+          <select id="cab-bags">
+            <option>1 bag</option><option>2 bags</option><option>3 bags</option>
+            <option>4 bags</option><option>5+ bags</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Child Seat Required?</label>
+          <select id="cab-childseat">
+            <option>No</option>
+            <option>Yes — Infant (0-12 months)</option>
+            <option>Yes — Toddler (1-3 yrs)</option>
+            <option>Yes — Child (4-7 yrs)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Special Requests</label>
+        <textarea id="cab-special" placeholder="e.g. Meet at arrivals with name board, specific route preference, wheelchair accessible vehicle..."></textarea>
+      </div>
+    </div>
+
+    <!-- Consent -->
+    <div class="form-section">
+      <div class="form-section-title">Declaration</div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="checkbox-group">
+          <input type="checkbox" id="cab-terms" />
+          <label for="cab-terms">I understand that this booking requires a minimum of <strong>48 hours advance notice</strong> and is <strong>non-cancellable and non-refundable</strong> once payment is made.</label>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="cab-consent" />
+          <label for="cab-consent">I authorise the concierge team to use my details for service fulfilment and to send a payment link to my registered email address.</label>
+        </div>
+      </div>
+      <span class="field-error" id="cab-terms-err" style="margin-top:8px;">Please accept the declaration to proceed</span>
+    </div>
+
+    <button class="submit-btn" onclick="submitForm('cab')">Submit Request &amp; Receive Payment Link</button>
+  </div>
+
+  <!-- Success Screen -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">&#10003;</div>
+    <h2>Request Submitted Successfully!</h2>
+    <p>Your booking request has been received. Our concierge team will send a payment link to your registered email within <strong>2–4 hours</strong>. Please complete the payment to confirm your booking.</p>
+    <div class="success-ref" id="refNumber">NRI-MNG-000000</div>
+    <div class="info-box info" style="text-align:left; margin-top:0;">
+      <span class="icon">&#128140;</span>
+      <div class="text">Keep this reference number handy. Your concierge team will quote this in all correspondence.</div>
+    </div>
+    <div class="success-steps">
+      <h4>What Happens Next</h4>
+      <div class="success-step-item">
+        <div class="success-step-num">1</div>
+        <p>You will receive a <strong>payment link</strong> on your registered email within 2–4 hours from our concierge team.</p>
+      </div>
+      <div class="success-step-item">
+        <div class="success-step-num">2</div>
+        <p>Complete the payment using the link. The link is valid for <strong>24 hours</strong>.</p>
+      </div>
+      <div class="success-step-item">
+        <div class="success-step-num">3</div>
+        <p>Upon successful payment, our team will <strong>confirm your booking</strong> with all service details via email and SMS.</p>
+      </div>
+      <div class="success-step-item">
+        <div class="success-step-num">4</div>
+        <p>Sit back and enjoy your trip. Our team will be there at the agreed time and location.</p>
+      </div>
+    </div>
+    <button class="new-booking-btn" onclick="resetForm()">Make Another Booking</button>
+  </div>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <strong>NRI Privilege Services — Airport Concierge</strong><br/>
+  For assistance contact your dedicated concierge representative<br/>
+  <span style="opacity:0.6;">This is a prototype demo. All information entered is for demonstration purposes only.</span>
+</footer>
+
+<script>
+  let selectedService = null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    addPassenger('mng');
+    setMinDates();
+  });
+
+  function setMinDates() {
+    const now = new Date();
+    const mngMin = new Date(now.getTime() + 100 * 60 * 60 * 1000);
+    document.getElementById('mng-date').min = mngMin.toISOString().split('T')[0];
+    const cabMin = new Date(now.getTime() + 48 * 60 * 60 * 1000);
+    document.getElementById('cab-date').min = cabMin.toISOString().split('T')[0];
+  }
+
+  function selectService(svc) {
+    selectedService = svc;
+    document.getElementById('card-mng').classList.toggle('active', svc === 'mng');
+    document.getElementById('card-cab').classList.toggle('active', svc === 'cab');
+    document.getElementById('form-mng').classList.toggle('visible', svc === 'mng');
+    document.getElementById('form-cab').classList.toggle('visible', svc === 'cab');
+    setTimeout(() => {
+      document.getElementById('form-' + svc).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+    setStep(2);
+  }
+
+  function setStep(n) {
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById('dot' + i);
+      const lbl = document.getElementById('lbl' + i);
+      dot.className = 'step-dot ' + (i < n ? 'done' : i === n ? 'active' : 'pending');
+      lbl.className = 'step-label' + (i === n ? ' active' : '');
+      dot.innerHTML = i < n ? '&#10003;' : i;
+    }
+  }
+
+  function addPassenger(prefix) {
+    const container = document.getElementById(prefix + '-passengers');
+    const count = container.querySelectorAll('.passenger-row').length + 1;
+    if (count > 6) { alert('Maximum 6 passengers allowed.'); return; }
+    const div = document.createElement('div');
+    div.className = 'passenger-row';
+    div.id = prefix + '-pax-' + count;
+    div.innerHTML = `
+      <div class="passenger-row-header">
+        <span class="passenger-label">Passenger ${count}</span>
+        ${count > 1 ? `<button class="remove-passenger" onclick="removePassenger('${prefix}', ${count})">Remove</button>` : ''}
+      </div>
+      <div class="form-row cols-3">
+        <div class="form-group">
+          <label>Title</label>
+          <select><option>Mr.</option><option>Mrs.</option><option>Ms.</option><option>Mstr.</option><option>Miss</option></select>
+        </div>
+        <div class="form-group" style="grid-column:span 2;">
+          <label>Full Name <span>*</span></label>
+          <input type="text" placeholder="Full name as on passport" />
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Passport Number</label>
+          <input type="text" placeholder="e.g. A1234567" />
+        </div>
+        <div class="form-group">
+          <label>Nationality</label>
+          <select>
+            <option>Indian</option><option>American</option><option>British</option>
+            <option>UAE National</option><option>Singaporean</option><option>Australian</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  }
+
+  function removePassenger(prefix, id) {
+    const el = document.getElementById(prefix + '-pax-' + id);
+    if (el) el.remove();
+    renumberPassengers(prefix);
+  }
+
+  function renumberPassengers(prefix) {
+    document.getElementById(prefix + '-passengers').querySelectorAll('.passenger-row').forEach((row, i) => {
+      row.querySelector('.passenger-label').textContent = 'Passenger ' + (i + 1);
+    });
+  }
+
+  function toggleCabType() {
+    const type = document.getElementById('cab-type').value;
+    const pickupLabel = document.getElementById('cab-pickup-label');
+    const dropLabel = document.getElementById('cab-drop-label');
+    if (type === 'airport-to-city') {
+      pickupLabel.innerHTML = 'Pickup Address — Airport Terminal <span>*</span>';
+      dropLabel.innerHTML = 'Drop-off Address — Hotel / Residence <span>*</span>';
+      document.getElementById('cab-pickup').placeholder = 'Terminal number, e.g. Terminal 2, CSIA Mumbai';
+      document.getElementById('cab-drop').placeholder = 'Full address of hotel/residence with pin code';
+    } else if (type === 'city-to-airport') {
+      pickupLabel.innerHTML = 'Pickup Address — Hotel / Residence <span>*</span>';
+      dropLabel.innerHTML = 'Drop-off Address — Airport Terminal <span>*</span>';
+      document.getElementById('cab-pickup').placeholder = 'Full address of hotel/residence with pin code';
+      document.getElementById('cab-drop').placeholder = 'Terminal number, e.g. Terminal 2, CSIA Mumbai';
+    }
+  }
+
+  function showErr(id, show) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('show', show);
+    const input = el.previousElementSibling;
+    if (input && ['INPUT','SELECT','TEXTAREA'].includes(input.tagName)) {
+      input.classList.toggle('error', show);
+    }
+  }
+
+  function validateDate(dateId, timeId, minHours) {
+    const dateVal = document.getElementById(dateId).value;
+    const timeVal = document.getElementById(timeId).value;
+    if (!dateVal || !timeVal) return false;
+    return new Date(dateVal + 'T' + timeVal) >= new Date(Date.now() + minHours * 3600000);
+  }
+
+  function validateEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  function validateForm(prefix) {
+    let valid = true;
+
+    const name = document.getElementById(prefix + '-name').value.trim();
+    showErr(prefix + '-name-err', !name);
+    if (!name) valid = false;
+
+    const email = document.getElementById(prefix + '-email').value.trim();
+    showErr(prefix + '-email-err', !validateEmail(email));
+    if (!validateEmail(email)) valid = false;
+
+    const phone = document.getElementById(prefix + '-phone').value.trim();
+    showErr(prefix + '-phone-err', phone.length < 7);
+    if (phone.length < 7) valid = false;
+
+    const custid = document.getElementById(prefix + '-custid').value.trim();
+    showErr(prefix + '-custid-err', !custid);
+    if (!custid) valid = false;
+
+    if (prefix === 'mng') {
+      const journey = document.getElementById('mng-journey').value;
+      showErr('mng-journey-err', !journey); if (!journey) valid = false;
+
+      const airport = document.getElementById('mng-airport').value;
+      showErr('mng-airport-err', !airport); if (!airport) valid = false;
+
+      const flight = document.getElementById('mng-flight').value.trim();
+      showErr('mng-flight-err', !flight); if (!flight) valid = false;
+
+      const dateOk = validateDate('mng-date', 'mng-time', 100);
+      showErr('mng-date-err', !dateOk); if (!dateOk) valid = false;
+
+      const terms = document.getElementById('mng-terms').checked && document.getElementById('mng-consent').checked;
+      showErr('mng-terms-err', !terms); if (!terms) valid = false;
+    } else {
+      const type = document.getElementById('cab-type').value;
+      showErr('cab-type-err', !type); if (!type) valid = false;
+
+      const airport = document.getElementById('cab-airport').value;
+      showErr('cab-airport-err', !airport); if (!airport) valid = false;
+
+      const flight = document.getElementById('cab-flight').value.trim();
+      showErr('cab-flight-err', !flight); if (!flight) valid = false;
+
+      const dateOk = validateDate('cab-date', 'cab-time', 48);
+      showErr('cab-date-err', !dateOk); if (!dateOk) valid = false;
+
+      const pickup = document.getElementById('cab-pickup').value.trim();
+      showErr('cab-pickup-err', !pickup); if (!pickup) valid = false;
+
+      const drop = document.getElementById('cab-drop').value.trim();
+      showErr('cab-drop-err', !drop); if (!drop) valid = false;
+
+      const terms = document.getElementById('cab-terms').checked && document.getElementById('cab-consent').checked;
+      showErr('cab-terms-err', !terms); if (!terms) valid = false;
+    }
+
+    return valid;
+  }
+
+  function submitForm(prefix) {
+    if (!validateForm(prefix)) {
+      const firstErr = document.querySelector('.field-error.show');
+      if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const btn = document.querySelector('#form-' + prefix + ' .submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+    setTimeout(() => {
+      const now = new Date();
+      const refCode = (prefix === 'mng' ? 'NRI-MNG-' : 'NRI-CAB-') +
+        String(now.getFullYear()).slice(-2) +
+        String(now.getMonth() + 1).padStart(2, '0') +
+        Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('refNumber').textContent = refCode;
+      document.getElementById('serviceSelectCard').style.display = 'none';
+      document.getElementById('form-' + prefix).classList.remove('visible');
+      document.getElementById('stepBar').style.display = 'none';
+      document.getElementById('successScreen').classList.add('visible');
+      document.getElementById('successScreen').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setStep(3);
+    }, 1200);
+  }
+
+  function resetForm() {
+    selectedService = null;
+    document.getElementById('serviceSelectCard').style.display = 'block';
+    document.getElementById('form-mng').classList.remove('visible');
+    document.getElementById('form-cab').classList.remove('visible');
+    document.getElementById('stepBar').style.display = 'block';
+    document.getElementById('successScreen').classList.remove('visible');
+    document.getElementById('card-mng').classList.remove('active');
+    document.getElementById('card-cab').classList.remove('active');
+    document.getElementById('mng-passengers').innerHTML = '';
+    addPassenger('mng');
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
